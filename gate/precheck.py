@@ -32,6 +32,24 @@ def added_lines(f):
     return [l[1:] for l in d.splitlines() if l.startswith("+") and not l.startswith("+++")], \
            [l[1:] for l in d.splitlines() if l.startswith("-") and not l.startswith("---")]
 
+image_re = re.compile(r'^\s*image:\s*["\']?([^"\'\s#]+)')
+def image_repo(ref):
+    ref = ref.split("@", 1)[0]
+    i = ref.find(":", ref.rfind("/") + 1)
+    return ref if i < 0 else ref[:i]
+def image_only(plus, minus):
+    """Só linhas image: (ou comentário/vazio) mudaram, e o repositório de imagem é o mesmo antes e depois."""
+    repos = {"+": [], "-": []}
+    for sign, lines in (("+", plus), ("-", minus)):
+        for l in lines:
+            if not l.strip() or l.strip().startswith("#"):
+                continue
+            m = image_re.match(l)
+            if not m:
+                return False
+            repos[sign].append(image_repo(m.group(1)))
+    return bool(repos["+"]) and sorted(repos["+"]) == sorted(repos["-"])
+
 port_re = re.compile(r'^\s*-\s*["\']?([^"\'#]+)["\']?\s*$')
 for f in files:
     if re.search(r'(^|/)(compose|docker-compose)\.ya?ml$', f):
@@ -42,9 +60,16 @@ for f in files:
             if m and re.match(r'^[\d.:]*\d+:\d+', m.group(1).strip()) and not m.group(1).strip().startswith("127.0.0.1:"):
                 add("block", f, f"publica porta fora de 127.0.0.1: {m.group(1).strip()}")
         if plus or minus:
-            add("needs-request", f, "muda o compose (serviço, rede, variável, imagem ou porta)")
+            if image_only(plus, minus):
+                add("note", f, "troca só a versão da imagem (mesmo repositório de imagem)")
+            else:
+                add("needs-request", f, "muda o compose (serviço, rede, variável, imagem ou porta)")
     if f.endswith(".env.example"):
-        add("needs-request", f, "muda as variáveis do servidor (.env)")
+        plus, minus = added_lines(f)
+        if not [l for l in plus if l.strip()] and [l for l in minus if l.strip()]:
+            add("note", f, "só remove variáveis do servidor (.env)")
+        else:
+            add("needs-request", f, "muda as variáveis do servidor (.env)")
     if f in ("Dockerfile",) or f.endswith("/Dockerfile"):
         plus, _ = added_lines(f)
         if any(l.strip().upper().startswith("FROM ") for l in plus):
