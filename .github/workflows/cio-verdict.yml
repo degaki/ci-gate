@@ -6,7 +6,7 @@
 #   workflow vem da main do ci-gate. Um PR não muda o próprio portão.
 # - O código do PR fica em pr/ como DADO. Nada dele é executado aqui (sem npm, sem shell sobre ele).
 # - Credencial do Claude por federação OIDC (sem segredo guardado). A regra do Console casa com o
-#   sujeito do app chamador (repo:degaki/<app>:...), não com este repositório: uma regra por app.
+#   sujeito do app chamador (repo:degaki/<app>:...), não com este repositório; uma regra serve a todos.
 # - O gate (check obrigatório "cio-verdict") fica no chamador, para o nome do check não mudar.
 # - A correção automática do "ajuste" foi tirada (estava desligada desde 14/12; issues #713/#1886).
 name: cio-verdict (reutilizável)
