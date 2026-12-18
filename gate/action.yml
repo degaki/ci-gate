@@ -1,0 +1,19 @@
+# Entrega os arquivos do portão (precheck.py e checklist padrão) ao workflow reutilizável.
+# Ação composta porque o GITHUB_TOKEN do app não lê este repositório privado; a ação o runner baixa
+# com a permissão "Accessible from repositories owned by degaki" (Settings › Actions › Access).
+name: ci-gate files
+description: Copia precheck.py e o checklist padrão para RUNNER_TEMP/ci-gate
+outputs:
+  dir:
+    description: Pasta com precheck.py e checklist-default.md
+    value: ${{ steps.copy.outputs.dir }}
+runs:
+  using: composite
+  steps:
+    - id: copy
+      shell: bash
+      run: |
+        d="$RUNNER_TEMP/ci-gate"
+        mkdir -p "$d"
+        cp "$GITHUB_ACTION_PATH/precheck.py" "$GITHUB_ACTION_PATH/checklist-default.md" "$d/"
+        echo "dir=$d" >> "$GITHUB_OUTPUT"

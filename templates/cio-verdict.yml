@@ -1,0 +1,39 @@
+# Portão do CIO neste app: chama o veredito comum do degaki/ci-gate.
+# Não edite aqui; mudanças no veredito vão por PR no ci-gate (merge do Diogo).
+# O job "gate" fica aqui para o check obrigatório continuar se chamando "cio-verdict".
+name: cio-verdict
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+    branches: [main]
+permissions: {}
+concurrency:
+  group: cio-verdict-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verdict:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    uses: degaki/ci-gate/.github/workflows/cio-verdict.yml@main
+    with:
+      federation_rule_id: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+      organization_id: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
+      service_account_id: ${{ vars.ANTHROPIC_SERVICE_ACCOUNT_ID }}
+
+  gate:
+    name: cio-verdict
+    needs: verdict
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          V: ${{ needs.verdict.outputs.verdict }}
+        run: |
+          echo "veredito: ${V:-sem veredito}"
+          [ "$V" = "ok" ]
