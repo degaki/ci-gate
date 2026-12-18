@@ -1,0 +1,23 @@
+name: check
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Testes do precheck
+        run: test/run-tests.sh
+      - name: actionlint
+        run: |
+          curl -sSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz | tar xz actionlint
+          # As entradas de federação OIDC do claude-code-action existem, mas a lista do actionlint 1.7.12 não as conhece.
+          ./actionlint -ignore 'input "anthropic_(federation_rule|organization|service_account)_id" is not defined' .github/workflows/*.yml templates/*.yml
