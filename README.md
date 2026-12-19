@@ -8,7 +8,7 @@ Piloto: `whoop-mcp` (desde 14/12/2026).
 | Caminho | O que é |
 |---|---|
 | `.github/workflows/cio-verdict.yml` | Workflow reutilizável do veredito (pré-checagem fixa + Claude só leitura + comentário no PR) |
-| `gate/precheck.py` | Pré-checagem determinística: portão (`.github/`, `.claude/`), porta fora de `127.0.0.1`, compose, `.env.example`, variável de ambiente nova (Node e Python) |
+| `gate/precheck.py` | Pré-checagem determinística: portão (`.github/`, `.claude/`), porta fora de `127.0.0.1`, compose, `.env.example` (ou `.env.exemplo`), variável de ambiente nova (Node e Python) |
 | `gate/checklist-default.md` | Checklist padrão, para o app que não tem `.github/cio/checklist.md` |
 | `gate/action.yml` | Ação que entrega esses arquivos ao workflow chamado |
 | `templates/` | O que um app copia: `cio-verdict.yml` (chamador) e `test-node.yml` ou `test-python.yml` |
