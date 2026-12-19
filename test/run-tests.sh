@@ -38,4 +38,5 @@ case_; sed -i 's#ghcr.io/x/app:${V:-release}#evil.io/y/app:1@sha256:abc#' compos
 case_; sed -i 's#ghcr.io/x/app:${V:-release}#ghcr.io/x/app:2#' compose.yaml; printf '      - "127.0.0.1:9002:9002"\n' >> compose.yaml; git commit -qam x; check "imagem + porta" "" needs-request
 case_; : > .env.example; git commit -qam x;                                        check ".env.example só removendo" "" clean "só remove"
 case_; echo 'OTHER=' > .env.example; git commit -qam x;                            check ".env.example trocando" "" needs-request
+case_; mkdir -p deploy; echo 'NEW_VAR=' > deploy/servidor.env.exemplo; git add -A; git commit -qm x; check "servidor.env.exemplo pede pedido" "" needs-request "servidor.env.exemplo"
 echo "passaram $pass, falharam $fail"; [ "$fail" -eq 0 ]

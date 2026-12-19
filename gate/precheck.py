@@ -64,7 +64,7 @@ for f in files:
                 add("note", f, "troca só a versão da imagem (mesmo repositório de imagem)")
             else:
                 add("needs-request", f, "muda o compose (serviço, rede, variável, imagem ou porta)")
-    if f.endswith(".env.example"):
+    if f.endswith((".env.example", ".env.exemplo")):
         plus, minus = added_lines(f)
         if not [l for l in plus if l.strip()] and [l for l in minus if l.strip()]:
             add("note", f, "só remove variáveis do servidor (.env)")
