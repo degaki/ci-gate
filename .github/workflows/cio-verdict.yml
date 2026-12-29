@@ -110,7 +110,7 @@ jobs:
             com a troca pronta em "fix". Responda em português, curto, com evidência por item.
           claude_args: >-
             --model ${{ inputs.model }}
-            --max-turns 15
+            --max-turns 30
             --allowedTools "Read,Grep,Glob"
             --json-schema '{"type":"object","required":["verdict","summary","items"],"properties":{"verdict":{"enum":["ok","ajuste","bloqueio"]},"summary":{"type":"string","maxLength":600},"items":{"type":"array","maxItems":7,"items":{"type":"object","required":["n","finding"],"properties":{"n":{"type":"integer","minimum":1,"maximum":7},"finding":{"type":"string","maxLength":400}}}},"fix":{"type":"string","maxLength":2000}}}'
 
